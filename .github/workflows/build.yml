@@ -1,6 +1,8 @@
 name: Build and Deploy
-on: [ push, pull_request, workflow_dispatch ]
-
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 concurrency:
   group: continuous
   cancel-in-progress: true
