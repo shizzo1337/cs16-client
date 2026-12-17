@@ -10,7 +10,7 @@ mkdir -p 3rdparty/yy-thunks
 
 # YY-Thunks obj for Windows XP support
 curl -L "https://github.com/Chuyu-Team/YY-Thunks/releases/download/${YY_THUNKS_VERSION}/YY-Thunks-Objs.zip" -o yy-thunks.zip
-unzip -q -j -o yy-thunks.zip 'objs/x86/YY_Thunks_for_WinXP.obj' -d 3rdparty/yy-thunks
+7z e -y -o3rdparty/yy-thunks yy-thunks.zip 'objs/x86/YY_Thunks_for_WinXP.obj' >/dev/null
 rm yy-thunks.zip
 
 echo "YY_THUNKS_VERSION=${YY_THUNKS_VERSION}" >> "$GITHUB_ENV"
