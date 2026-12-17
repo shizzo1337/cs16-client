@@ -58,6 +58,7 @@ float CvarFloat( cvar_t* v, float fb )
 	return v ? v->value : fb;
 }
 
+// Tell the engine when the embedded MOTD owns the mouse, while keeping key_dest at key_game.
 void SetMotdMouseCapture( bool active )
 {
 	if( cl_chrome_motd_active && gEngfuncs.Cvar_SetValue )
