@@ -37,6 +37,7 @@ bool g_chrome_init_failed = false; // CefInitialize failed once: do not try agai
 
 cvar_t* cl_chrome_zoom = nullptr;
 cvar_t* cl_chrome_framerate = nullptr;
+cvar_t* cl_chrome_motd_active = nullptr;
 
 int g_motd_id = -1;
 std::chrono::steady_clock::time_point g_motd_shown_at;
@@ -55,6 +56,12 @@ std::unordered_map<int, std::pair<int, int>> g_last_mouse_pos; // for the generi
 float CvarFloat( cvar_t* v, float fb )
 {
 	return v ? v->value : fb;
+}
+
+void SetMotdMouseCapture( bool active )
+{
+	if( cl_chrome_motd_active && gEngfuncs.Cvar_SetValue )
+		gEngfuncs.Cvar_SetValue( "cl_chrome_motd_active", active ? 1.0f : 0.0f );
 }
 
 ChromeInstance* Lookup( int instance_id )
@@ -84,6 +91,8 @@ void RegisterEngineCvars()
 		cl_chrome_zoom = CVAR_CREATE( "cl_chrome_zoom", "1", FCVAR_ARCHIVE );
 	if( !cl_chrome_framerate )
 		cl_chrome_framerate = CVAR_CREATE( "cl_chrome_framerate", "30", FCVAR_ARCHIVE );
+	if( !cl_chrome_motd_active )
+		cl_chrome_motd_active = CVAR_CREATE( "cl_chrome_motd_active", "0", FCVAR_CLIENTDLL );
 }
 
 bool EnsureCefInitialized()
@@ -414,12 +423,14 @@ bool Initialize()
 {
 	// only the variables and commands: CEF itself is started by the first MOTD that needs it
 	RegisterEngineCvars();
+	SetMotdMouseCapture( false );
 	RegisterCommands();
 	return true;
 }
 
 void Shutdown()
 {
+	SetMotdMouseCapture( false );
 	FreeMotdText( g_motd_title );
 	FreeMotdText( g_motd_ok );
 	g_instances.clear(); // asks every browser to close
@@ -672,6 +683,7 @@ bool ShowMotd( const char* url )
 
 	const RenderExtents ext = VisibleRenderExtents();
 	g_motd_input.Open( ext.w, ext.h );
+	SetMotdMouseCapture( true );
 
 	gEngfuncs.Con_Printf( "[motd] shown: mouse and keyboard work in the window, ENTER / OK button / cl_motd_close close it\n" );
 	return true;
@@ -679,6 +691,7 @@ bool ShowMotd( const char* url )
 
 void HideMotd()
 {
+	SetMotdMouseCapture( false );
 	if( g_motd_id < 0 )
 		return;
 
